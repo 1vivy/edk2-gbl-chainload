@@ -99,9 +99,9 @@ STATIC MENU_MSG_INFO mUnlockMenuMsgInfo[] = {
      COMMON,
      0,
      NOACTION},
-    {{"To prevent unauthorized access to your personal data, "
-      "unlocking the bootloader will also delete all personal "
-      "data on your phone."},
+    {{"This build does not erase personal data automatically. "
+      "Boot custom recovery and format data if Android cannot "
+      "decrypt it after the lock-state change."},
      COMMON_FACTOR,
      BGR_WHITE,
      BGR_BLACK,
@@ -239,9 +239,9 @@ STATIC MENU_MSG_INFO mUnlockMenuMsgInfo[] = {
      COMMON,
      0,
      NOACTION},
-    {{"To prevent unauthorized access to your personal data, "
-      "unlocking the bootloader will also delete all personal "
-      "data on your phone.\n"},
+    {{"This build does not erase personal data automatically. "
+      "Boot custom recovery and format data if Android cannot "
+      "decrypt it after the lock-state change.\n"},
      COMMON_FACTOR,
      BGR_WHITE,
      BGR_BLACK,

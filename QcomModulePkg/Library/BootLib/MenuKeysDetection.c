@@ -82,6 +82,7 @@
 #include <Library/BootESP.h>
 
 extern EFI_STATUS GblFastbootEnableOemUnlockAllowed (VOID);
+extern EFI_STATUS GblFastbootReadOemUnlockAllowed (OUT UINT32 *Allowed);
 extern BOOLEAN GblFastbootEscapePending;
 extern BOOLEAN GblFastbootEspBootPending;
 #include <Uefi.h>
@@ -251,6 +252,42 @@ UpdateDeviceStatus (OPTION_MENU_INFO *MsgInfo, INTN Reason)
     ExitMenuKeysDetection ();
     DisplayFastbootMenu ();
     break;
+  case BOOTLOADERUNLOCK:
+    {
+      UINT32 Allowed = 0;
+
+      Status = GblFastbootReadOemUnlockAllowed (&Allowed);
+      if (EFI_ERROR (Status) || !Allowed) {
+        DEBUG ((EFI_D_ERROR,
+                "Bootloader unlock menu blocked: OEM unlock is not allowed (%r)\n",
+                Status));
+        ExitMenuKeysDetection ();
+        DisplayFastbootMenu ();
+        break;
+      }
+
+      if (IsUnlocked ()) {
+        DEBUG ((EFI_D_INFO,
+                "Bootloader unlock menu ignored: device is already unlocked\n"));
+        ExitMenuKeysDetection ();
+        DisplayFastbootMenu ();
+        break;
+      }
+
+      /* Leave the fastboot key-detection event before opening Qualcomm's
+       * physical-button confirmation page.  The confirmation page calls
+       * SetDeviceUnlockValue(UNLOCK, TRUE) only when the user selects the
+       * destructive action and presses Power. */
+      ExitMenuKeysDetection ();
+      Status = DisplayUnlockMenu (UNLOCK, TRUE);
+      if (EFI_ERROR (Status)) {
+        DEBUG ((EFI_D_ERROR,
+                "Unable to display bootloader unlock confirmation: %r\n",
+                Status));
+        DisplayFastbootMenu ();
+      }
+      break;
+    }
   }
 }
 
